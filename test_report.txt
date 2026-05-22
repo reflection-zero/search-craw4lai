@@ -1,0 +1,63 @@
+Sear-Crawl4AI 接口测试报告
+测试时间: 2026-05-13 13:23:09
+Python 版本: 3.12.4 | packaged by Anaconda, Inc. | (main, Jun 18 2024, 15:03:56) [MSC v.1929 64 bit (AMD64)]
+============================================================
+
+
+1. 请求模型验证
+----------------------------------------
+  [PASS] SearchRequest 正常创建
+  [PASS] SearchRequest 自定义 limit
+  [PASS] SearchRequest 缺少 query 应报错
+  [PASS] CrawlRequest 正常创建
+  [PASS] CrawlRequest 缺少 urls 应报错
+
+2. 搜索结果解析逻辑
+----------------------------------------
+  [PASS] 解析搜索结果数量
+  [PASS] 搜索结果格式 [标题,URL,摘要]
+  [PASS] 空搜索结果处理
+  [PASS] limit 截断 (limit=2)
+
+3. 日志记录功能
+----------------------------------------
+  [PASS] 搜索日志创建成功
+  [PASS] 搜索日志包含查询词
+  [PASS] 搜索日志包含URL
+  [PASS] 爬取日志创建成功
+  [PASS] 爬取日志包含URL
+  [PASS] 爬取日志包含内容
+
+4. WebCrawler 核心方法
+----------------------------------------
+  [PASS] markdown_to_text_regex 去除标题标记
+  [PASS] markdown_to_text_regex 保留文字
+  [PASS] markdown_to_text_regex 去除链接
+  [PASS] WebCrawler 实例化
+
+5. web_search 一体化方法
+----------------------------------------
+  [PASS] web_search 返回 results
+  [PASS] web_search 返回 success_count
+  [PASS] web_search 返回 failed_urls
+  [PASS] results 数量=3
+  [PASS] success_count=2
+  [PASS] failed_urls 数量=1
+  [PASS] results[0] 包含 title/url/summary/content
+  [PASS] results[0] 标题正确
+  [PASS] results[0] content 包含 Markdown
+  [PASS] crawl_urls 传入3个URL
+  [PASS] 搜索无结果抛出 404
+  [PASS] SearXNG 连接失败抛出 500
+  [PASS] /search 返回 results
+
+6. 异常处理
+----------------------------------------
+  [PASS] /search results 为对象数组
+
+7. 接口独立性
+----------------------------------------
+
+============================================================
+总计: 33 项 | 通过: 33 项 | 失败: 0 项
+通过率: 100.0%

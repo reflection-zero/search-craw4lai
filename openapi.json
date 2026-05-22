@@ -1,0 +1,352 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sear-Crawl4AI API",
+    "description": "一个基于SearXNG和Crawl4AI的开源搜索和爬取工具，可作为Tavily的开源替代品",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:3000",
+      "description": "本地开发服务"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "post": {
+        "summary": "搜索接口",
+        "description": "接收搜索请求，调用SearXNG搜索引擎获取结果，仅返回搜索结果列表（标题、URL、摘要），不执行爬取操作。",
+        "operationId": "search",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              },
+              "example": {
+                "query": "乡村振兴政策",
+                "limit": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "搜索成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                },
+                "example": {
+                  "search_results": [
+                    ["乡村振兴政策解读 - 新华网", "https://www.xinhuanet.com/politics/2026-03/15/c_1234567.htm", "2026年中央一号文件发布，聚焦乡村振兴五大任务，包括粮食安全、产业发展..."],
+                    ["关于推进乡村振兴的指导意见 - 中国政府网", "https://www.gov.cn/zhengce/2026-02/20/content_5678.htm", "国务院印发《关于推进乡村振兴的指导意见》，提出2026年乡村振兴重点工作..."],
+                    ["乡村振兴战略规划实施进展 - 人民网", "https://www.people.com.cn/n1/2026/0310/c1001-12345.html", "各地积极落实乡村振兴战略，农村基础设施建设取得显著成效..."],
+                    ["数字乡村建设助力乡村振兴 - 央广网", "https://www.cnr.cn/sxpd/2026/0305/t20260305_526000.shtml", "数字技术赋能农业农村现代化，智慧农业、农村电商蓬勃发展..."],
+                    ["乡村振兴典型案例汇编 - 农业农村部", "https://www.moa.gov.cn/xw/zwdt/202603/t20260301_6789.htm", "农业农村部发布50个乡村振兴典型案例，涵盖产业振兴、人才振兴等方面..."]
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到搜索结果",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "未找到搜索结果"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "搜索请求失败: 连接超时"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/crawl": {
+      "post": {
+        "summary": "爬取接口",
+        "description": "接收URL列表，使用Crawl4AI启动Chromium无头浏览器逐URL爬取网页内容，返回Markdown格式的正文内容。支持失败重试机制。",
+        "operationId": "crawl",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrawlRequest"
+              },
+              "example": {
+                "urls": [
+                  "https://www.xinhuanet.com/politics/2026-03/15/c_1234567.htm",
+                  "https://www.gov.cn/zhengce/2026-02/20/content_5678.htm"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "爬取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrawlResponse"
+                },
+                "example": {
+                  "crawl_results": [
+                    {
+                      "url": "https://www.xinhuanet.com/politics/2026-03/15/c_1234567.htm",
+                      "content": "# 乡村振兴政策解读\n\n2026年中央一号文件于近日发布，文件聚焦全面推进乡村振兴，明确提出五大重点任务：\n\n## 一、确保粮食安全\n\n坚决守住18亿亩耕地红线，实施新一轮千亿斤粮食产能提升行动...\n\n## 二、推进产业发展\n\n培育壮大乡村特色产业，支持农产品精深加工，延长产业链条...\n\n## 三、加强基础设施建设\n\n持续改善农村道路、供水、供电等基础设施条件...\n\n## 四、深化农村改革\n\n稳慎推进农村宅基地制度改革，完善农村集体经营性建设用地入市制度...\n\n## 五、提升乡村治理水平\n\n健全党组织领导的自治、法治、德治相结合的乡村治理体系..."
+                    },
+                    {
+                      "url": "https://www.gov.cn/zhengce/2026-02/20/content_5678.htm",
+                      "content": "# 关于推进乡村振兴的指导意见\n\n**国务院关于推进乡村振兴重点工作的意见**\n\n各省、自治区、直辖市人民政府，国务院各部委、各直属机构：\n\n为贯彻落实党的二十大精神，全面推进乡村振兴，现提出如下意见：\n\n一、总体要求\n\n以习近平新时代中国特色社会主义思想为指导，坚持农业农村优先发展...\n\n二、重点任务\n\n（一）抓紧抓好粮食和重要农产品稳产保供\n（二）加强农业基础设施建设\n（三）强化农业科技和装备支撑..."
+                    }
+                  ],
+                  "success_count": 2,
+                  "failed_urls": []
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "所有URL爬取均失败",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "所有URL爬取均失败"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/web_search": {
+      "post": {
+        "summary": "一体化搜索+爬取接口",
+        "description": "一体化搜索+爬取接口：输入关键词，自动完成搜索+爬取全流程。内部先调用SearXNG搜索获取结果列表，然后自动爬取所有搜索到的URL，最终返回搜索结果和爬取内容的完整响应。",
+        "operationId": "web_search",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              },
+              "example": {
+                "query": "数字人民币试点进展",
+                "limit": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "搜索+爬取成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebSearchResponse"
+                },
+                "example": {
+                  "search_results": [
+                    ["数字人民币试点城市扩围 - 新华网", "https://www.xinhuanet.com/fortune/2026-04/10/c_2345678.htm", "数字人民币试点范围进一步扩大，新增15个城市加入试点..."],
+                    ["数字人民币跨境支付取得突破 - 中国人民银行", "https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/5012345/index.html", "人民银行积极推进数字人民币跨境支付合作，与多国央行开展联合测试..."],
+                    ["数字人民币在金融领域的应用场景 - 经济日报", "https://www.ce.cn/xwzx/gnsz/gdxw/202604/08/t20260408_39012345.shtml", "数字人民币在供应链金融、贸易融资等金融场景的应用不断深化..."]
+                  ],
+                  "crawl_results": [
+                    {
+                      "url": "https://www.xinhuanet.com/fortune/2026-04/10/c_2345678.htm",
+                      "content": "# 数字人民币试点城市扩围\n\n新华社北京4月10日电 中国人民银行近日宣布，数字人民币试点范围进一步扩大。在原有试点城市基础上，新增15个城市加入试点，覆盖全国主要经济区域。\n\n## 试点成效显著\n\n截至2026年3月底，数字人民币累计交易金额超过7万亿元，开立个人钱包数量突破10亿个...\n\n## 应用场景不断丰富\n\n数字人民币已广泛应用于零售消费、公共交通、政务缴费等领域..."
+                    },
+                    {
+                      "url": "https://www.pbc.gov.cn/goutongjiaoliu/113456/113469/5012345/index.html",
+                      "content": "# 数字人民币跨境支付取得突破\n\n中国人民银行积极推进数字人民币在跨境支付领域的应用，与香港金管局、泰国央行、阿联酋央行等多国央行开展mBridge多边央行数字货币桥项目联合测试...\n\n## 技术架构\n\n采用分布式账本技术（DLT），实现跨境支付的实时清算和结算..."
+                    }
+                  ],
+                  "success_count": 2,
+                  "failed_urls": [
+                    "https://www.ce.cn/xwzx/gnsz/gdxw/202604/08/t20260408_39012345.shtml"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "未找到搜索结果",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "未找到搜索结果"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "服务器内部错误",
+            "content": {
+              "application/json": {
+                "example": {
+                  "detail": "搜索爬取过程发生异常: 连接超时"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchRequest": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "搜索关键词",
+            "description": "搜索查询字符串"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "结果数量",
+            "description": "返回结果数量限制",
+            "default": 10
+          },
+          "disabled_engines": {
+            "type": "string",
+            "title": "禁用引擎",
+            "description": "禁用的搜索引擎列表，逗号分隔",
+            "default": "wikipedia__general,currency__general,wikidata__general,duckduckgo__general,google__general,lingva__general,qwant__general,startpage__general,dictzone__general,mymemory translated__general,brave__general"
+          },
+          "enabled_engines": {
+            "type": "string",
+            "title": "启用引擎",
+            "description": "启用的搜索引擎列表，逗号分隔",
+            "default": "baidu__general"
+          }
+        }
+      },
+      "CrawlRequest": {
+        "type": "object",
+        "required": ["urls"],
+        "properties": {
+          "urls": {
+            "type": "array",
+            "title": "URL列表",
+            "description": "要爬取的URL列表",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SearchResponse": {
+        "type": "object",
+        "properties": {
+          "search_results": {
+            "type": "array",
+            "title": "搜索结果",
+            "description": "搜索结果列表，每项为 [标题, URL, 摘要] 格式的嵌套列表",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        }
+      },
+      "CrawlResponse": {
+        "type": "object",
+        "properties": {
+          "crawl_results": {
+            "type": "array",
+            "title": "爬取结果",
+            "description": "每个URL的爬取结果列表",
+            "items": {
+              "$ref": "#/components/schemas/CrawlResult"
+            }
+          },
+          "success_count": {
+            "type": "integer",
+            "title": "成功数量",
+            "description": "成功爬取的URL数量"
+          },
+          "failed_urls": {
+            "type": "array",
+            "title": "失败URL列表",
+            "description": "爬取失败的URL列表",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WebSearchResponse": {
+        "type": "object",
+        "properties": {
+          "search_results": {
+            "type": "array",
+            "title": "搜索结果",
+            "description": "搜索结果列表，每项为 [标题, URL, 摘要]",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "crawl_results": {
+            "type": "array",
+            "title": "爬取结果",
+            "description": "自动爬取的网页内容列表",
+            "items": {
+              "$ref": "#/components/schemas/CrawlResult"
+            }
+          },
+          "success_count": {
+            "type": "integer",
+            "title": "成功数量"
+          },
+          "failed_urls": {
+            "type": "array",
+            "title": "失败URL列表",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CrawlResult": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "网页URL",
+            "description": "爬取的目标URL"
+          },
+          "content": {
+            "type": "string",
+            "title": "网页内容",
+            "description": "爬取到的Markdown格式网页正文"
+          }
+        }
+      }
+    }
+  }
+}
